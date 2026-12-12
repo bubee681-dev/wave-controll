@@ -1,7 +1,7 @@
 name: Build Wave Control
 on:
   push:
-    paths: ['WaveControl.zip']
+    paths: ['WaveControl.zip', '.github/workflows/build.yml']
   workflow_dispatch:
 permissions:
   contents: write
