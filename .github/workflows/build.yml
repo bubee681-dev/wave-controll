@@ -1,0 +1,34 @@
+name: Build Wave Control
+on:
+  push:
+    paths: ['WaveControl.zip']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unzip project
+        run: |
+          rm -rf _src && mkdir _src && unzip -q WaveControl.zip -d _src
+          echo "ROOT=$(dirname "$(find _src -name settings.gradle | head -n1)")" >> "$GITHUB_ENV"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+      - name: Build APK
+        working-directory: ${{ env.ROOT }}
+        run: |
+          for i in 1 2 3; do gradle assembleDebug --no-daemon && exit 0; echo retry; sleep 40; done; exit 1
+      - name: Collect APK
+        run: cp "$ROOT/app/build/outputs/apk/debug/app-debug.apk" WaveControl.apk
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: wave-v${{ github.run_number }}
+          name: Wave Control v${{ github.run_number }}
+          files: WaveControl.apk
